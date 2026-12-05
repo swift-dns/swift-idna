@@ -1,3 +1,6 @@
 {
-  "instructions": 877
+  "instructions": {
+    "max": 877,
+    "min": 871
+  }
 }
