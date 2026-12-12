@@ -168,18 +168,18 @@ extension UTF8Checker {
             return true
         }
 
-        let laneCount = SIMDUInt8.laneCount
+        let laneCount = SIMD<UInt8>.laneCount
         guard _fastPath(laneCount >= LookupTables.minimumLaneCount) else {
             return Self.isWellFormed_SlowPath(bytes)
         }
 
         let tables = LookupTables()
-        let headBytes = SIMDUInt8.loadFirst(from: bytes)
+        let headBytes = SIMD<UInt8>.loadFirst(from: bytes)
         var errors = Self.lookupErrors(
             input: headBytes,
-            prev1: SIMDUInt8.slide1Up(headBytes),
-            prev2: SIMDUInt8.slideUpLanes(headBytes, by: 2),
-            prev3: SIMDUInt8.slideUpLanes(headBytes, by: 3),
+            prev1: SIMD<UInt8>.slide1Up(headBytes),
+            prev2: SIMD<UInt8>.slideUpLanes(headBytes, by: 2),
+            prev3: SIMD<UInt8>.slideUpLanes(headBytes, by: 3),
             tables: tables
         )
 
@@ -188,7 +188,7 @@ extension UTF8Checker {
                 unchecked: Range<Int>(uncheckedBounds: (laneCount &- 3, count))
             )
             while remainingBytesSpan.count >= laneCount &+ 3 {
-                errors = SIMDUInt8.bitwiseOr(
+                errors = SIMD<UInt8>.bitwiseOr(
                     errors,
                     Self.lookupErrors(window: remainingBytesSpan, tables: tables)
                 )
@@ -200,7 +200,7 @@ extension UTF8Checker {
                 )
             }
             if remainingBytesSpan.count > 3 {
-                errors = SIMDUInt8.bitwiseOr(
+                errors = SIMD<UInt8>.bitwiseOr(
                     errors,
                     Self.lookupErrors(lastWindow: remainingBytesSpan, tables: tables)
                 )
@@ -216,7 +216,7 @@ extension UTF8Checker {
             }
         }
 
-        return SIMDUInt8.allFalse(SIMDUInt8.notEqualTo(errors, SIMDUInt8.zero()))
+        return SIMD<UInt8>.allFalse(SIMD<UInt8>.notEqualTo(errors, SIMD<UInt8>.zero()))
     }
 
     /// The errors of the `laneCount` bytes after the first 3 bytes of `bytes`.
@@ -224,19 +224,19 @@ extension UTF8Checker {
     static func lookupErrors(
         window bytes: Span<UInt8>,
         tables: LookupTables
-    ) -> SIMDUInt8.Vector {
+    ) -> SIMD<UInt8> {
         let count = bytes.count
         return unsafe Self.lookupErrors(
-            input: SIMDUInt8.load(
+            input: SIMD<UInt8>.load(
                 fromUnchecked: bytes.extracting(unchecked: Range(uncheckedBounds: (3, count)))
             ),
-            prev1: SIMDUInt8.load(
+            prev1: SIMD<UInt8>.load(
                 fromUnchecked: bytes.extracting(unchecked: Range(uncheckedBounds: (2, count)))
             ),
-            prev2: SIMDUInt8.load(
+            prev2: SIMD<UInt8>.load(
                 fromUnchecked: bytes.extracting(unchecked: Range(uncheckedBounds: (1, count)))
             ),
-            prev3: SIMDUInt8.load(fromUnchecked: bytes),
+            prev3: SIMD<UInt8>.load(fromUnchecked: bytes),
             tables: tables
         )
     }
@@ -247,19 +247,19 @@ extension UTF8Checker {
     static func lookupErrors(
         lastWindow bytes: Span<UInt8>,
         tables: LookupTables
-    ) -> SIMDUInt8.Vector {
+    ) -> SIMD<UInt8> {
         let count = bytes.count
         return unsafe Self.lookupErrors(
-            input: SIMDUInt8.loadFirst(
+            input: SIMD<UInt8>.loadFirst(
                 from: bytes.extracting(unchecked: Range(uncheckedBounds: (3, count)))
             ),
-            prev1: SIMDUInt8.loadFirst(
+            prev1: SIMD<UInt8>.loadFirst(
                 from: bytes.extracting(unchecked: Range(uncheckedBounds: (2, count)))
             ),
-            prev2: SIMDUInt8.loadFirst(
+            prev2: SIMD<UInt8>.loadFirst(
                 from: bytes.extracting(unchecked: Range(uncheckedBounds: (1, count)))
             ),
-            prev3: SIMDUInt8.loadFirst(from: bytes),
+            prev3: SIMD<UInt8>.loadFirst(from: bytes),
             tables: tables
         )
     }
@@ -268,36 +268,36 @@ extension UTF8Checker {
     /// simdutf's `check_special_cases` and `check_multibyte_lengths`.
     @inline(always)
     static func lookupErrors(
-        input: SIMDUInt8.Vector,
-        prev1: SIMDUInt8.Vector,
-        prev2: SIMDUInt8.Vector,
-        prev3: SIMDUInt8.Vector,
+        input: SIMD<UInt8>,
+        prev1: SIMD<UInt8>,
+        prev2: SIMD<UInt8>,
+        prev3: SIMD<UInt8>,
         tables: LookupTables
-    ) -> SIMDUInt8.Vector {
-        let specialCases = SIMDUInt8.bitwiseAnd(
-            SIMDUInt8.bitwiseAnd(
-                SIMDUInt8.tableLookupBytes(
+    ) -> SIMD<UInt8> {
+        let specialCases = SIMD<UInt8>.bitwiseAnd(
+            SIMD<UInt8>.bitwiseAnd(
+                SIMD<UInt8>.tableLookupBytes(
                     tables.byte1High,
-                    at: SIMDUInt8.shiftedRight(prev1, by: 4)
+                    at: SIMD<UInt8>.shiftedRight(prev1, by: 4)
                 ),
-                SIMDUInt8.tableLookupBytes(
+                SIMD<UInt8>.tableLookupBytes(
                     tables.byte1Low,
-                    at: SIMDUInt8.bitwiseAnd(prev1, SIMDUInt8.repeating(0x0F))
+                    at: SIMD<UInt8>.bitwiseAnd(prev1, SIMD<UInt8>.repeating(0x0F))
                 )
             ),
-            SIMDUInt8.tableLookupBytes(
+            SIMD<UInt8>.tableLookupBytes(
                 tables.byte2High,
-                at: SIMDUInt8.shiftedRight(input, by: 4)
+                at: SIMD<UInt8>.shiftedRight(input, by: 4)
             )
         )
-        let mustBe23Continuation = SIMDUInt8.bitwiseAnd(
-            SIMDUInt8.bitwiseOr(
-                SIMDUInt8.saturatingSubtracting(prev2, SIMDUInt8.repeating(0xE0 &- 0x80)),
-                SIMDUInt8.saturatingSubtracting(prev3, SIMDUInt8.repeating(0xF0 &- 0x80))
+        let mustBe23Continuation = SIMD<UInt8>.bitwiseAnd(
+            SIMD<UInt8>.bitwiseOr(
+                SIMD<UInt8>.saturatingSubtracting(prev2, SIMD<UInt8>.repeating(0xE0 &- 0x80)),
+                SIMD<UInt8>.saturatingSubtracting(prev3, SIMD<UInt8>.repeating(0xF0 &- 0x80))
             ),
-            SIMDUInt8.repeating(0x80)
+            SIMD<UInt8>.repeating(0x80)
         )
-        return SIMDUInt8.bitwiseXor(mustBe23Continuation, specialCases)
+        return SIMD<UInt8>.bitwiseXor(mustBe23Continuation, specialCases)
     }
 
     /// The lookup tables of [simdutf's `check_special_cases`](https://github.com/simdutf/simdutf/blob/v9.2.1/src/generic/utf8_validation/utf8_lookup4_algorithm.h).
@@ -309,15 +309,15 @@ extension UTF8Checker {
         }
 
         /// Indexed by the high nibble of the previous byte.
-        let byte1High: SIMDUInt8.Vector
+        let byte1High: SIMD<UInt8>
         /// Indexed by the low nibble of the previous byte.
-        let byte1Low: SIMDUInt8.Vector
+        let byte1Low: SIMD<UInt8>
         /// Indexed by the high nibble of the current byte.
-        let byte2High: SIMDUInt8.Vector
+        let byte2High: SIMD<UInt8>
 
         @inline(always)
         init() {
-            self.byte1High = SIMDUInt8.repeatingBlock(
+            self.byte1High = SIMD<UInt8>.repeatingBlock(
                 2,
                 2,
                 2,
@@ -335,7 +335,7 @@ extension UTF8Checker {
                 21,
                 73
             )
-            self.byte1Low = SIMDUInt8.repeatingBlock(
+            self.byte1Low = SIMD<UInt8>.repeatingBlock(
                 231,
                 163,
                 131,
@@ -353,7 +353,7 @@ extension UTF8Checker {
                 203,
                 203
             )
-            self.byte2High = SIMDUInt8.repeatingBlock(
+            self.byte2High = SIMD<UInt8>.repeatingBlock(
                 1,
                 1,
                 1,

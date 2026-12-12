@@ -1,5 +1,5 @@
 {
-  "originHash" : "96f4e71d6387b91ca378f4bb0698faa263f27fde6bc510cf73a90dc0afb2257b",
+  "originHash" : "5e08e7c5b8f9a274ec250f6c5eed0f578293bc0de0e237d27a3522a79fc4db42",
   "pins" : [
     {
       "identity" : "swift-collections",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swift-dns/swift-vectorization.git",
       "state" : {
-        "revision" : "9c0561a02e076cf8d77bbd8bd20b6c2a6d981623",
-        "version" : "1.0.0-alpha.12"
+        "revision" : "7f8f263b501c5020bda69f513c2d22c9a4c52e51",
+        "version" : "1.0.0-alpha.14"
       }
     }
   ],
