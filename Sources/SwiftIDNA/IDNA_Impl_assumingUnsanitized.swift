@@ -203,36 +203,36 @@ extension IDNA {
 
         assert(newBytes.isEmpty)
 
-        let laneCount = SIMDUInt8.laneCount
+        let laneCount = SIMD<UInt8>.laneCount
         SIMDUnicodeScalarDecoder.withTemporaryDecoder { decoder in
             var remainingBytesSpan = span
             while !remainingBytesSpan.isEmpty {
                 let windowLength = min(laneCount, remainingBytesSpan.count)
                 let window =
                     if windowLength == laneCount {
-                        SIMDUInt8.load(from: remainingBytesSpan)
+                        SIMD<UInt8>.load(from: remainingBytesSpan)
                     } else {
-                        SIMDUInt8.loadFirst(from: remainingBytesSpan)
+                        SIMD<UInt8>.loadFirst(from: remainingBytesSpan)
                     }
-                if SIMDUInt8.allFalse(
-                    SIMDUInt8.greaterThan(window, SIMDUInt8.repeating(0x7F))
+                if SIMD<UInt8>.allFalse(
+                    SIMD<UInt8>.greaterThan(window, SIMD<UInt8>.repeating(0x7F))
                 ) {
-                    let isUppercasedLetter = SIMDUInt8.lessThan(
-                        SIMDUInt8.subtracting(window, SIMDUInt8.repeating(0x41)),
-                        SIMDUInt8.repeating(26)
+                    let isUppercasedLetter = SIMD<UInt8>.lessThan(
+                        SIMD<UInt8>.subtracting(window, SIMD<UInt8>.repeating(0x41)),
+                        SIMD<UInt8>.repeating(26)
                     )
-                    let lowercased = SIMDUInt8.bitwiseOr(
+                    let lowercased = SIMD<UInt8>.bitwiseOr(
                         window,
-                        SIMDUInt8.selectingOrZero(
+                        SIMD<UInt8>.selectingOrZero(
                             isUppercasedLetter,
-                            SIMDUInt8.repeating(0b0010_0000)
+                            SIMD<UInt8>.repeating(0b0010_0000)
                         )
                     )
                     newBytes.append(extraRequiredCapacity: windowLength) { output in
                         if windowLength == laneCount {
-                            unsafe SIMDUInt8.append(lowercased, toUnchecked: &output)
+                            unsafe SIMD<UInt8>.append(lowercased, toUnchecked: &output)
                         } else {
-                            unsafe SIMDUInt8.append(
+                            unsafe SIMD<UInt8>.append(
                                 lowercased,
                                 addingCount: windowLength,
                                 toUnchecked: &output

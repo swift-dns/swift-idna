@@ -1,5 +1,5 @@
 {
-  "originHash" : "94d2938caf73ec92d613e61dde0c2f499823c858a19c0a268c834e78c3206b86",
+  "originHash" : "2b3eb3dc2d8f0536ddb5632c5600e45e643f24bf9ef574ff51afe4d60d41e3fa",
   "pins" : [
     {
       "identity" : "hdrhistogram-swift",
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swift-dns/swift-vectorization.git",
       "state" : {
-        "revision" : "9c0561a02e076cf8d77bbd8bd20b6c2a6d981623",
-        "version" : "1.0.0-alpha.12"
+        "revision" : "7f8f263b501c5020bda69f513c2d22c9a4c52e51",
+        "version" : "1.0.0-alpha.14"
       }
     },
     {

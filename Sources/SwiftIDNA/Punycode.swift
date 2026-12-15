@@ -341,12 +341,12 @@ package enum Punycode {
             return true
         }
 
-        let laneCount = SIMDUInt8.laneCount
+        let laneCount = SIMD<UInt8>.laneCount
         var remainingBytesSpan = inputBytesSpan
-        var largestDigit = SIMDUInt8.zero()
+        var largestDigit = SIMD<UInt8>.zero()
         while remainingBytesSpan.count >= laneCount {
-            let loaded = SIMDUInt8.load(from: remainingBytesSpan)
-            largestDigit = SIMDUInt8.maximum(
+            let loaded = SIMD<UInt8>.load(from: remainingBytesSpan)
+            largestDigit = SIMD<UInt8>.maximum(
                 largestDigit,
                 Punycode.mapCodePointsToDigits(bytes: loaded)
             )
@@ -359,34 +359,34 @@ package enum Punycode {
         }
         if !remainingBytesSpan.isEmpty {
             let remaining = remainingBytesSpan.count
-            let loaded = SIMDUInt8.loadFirst(from: remainingBytesSpan)
-            largestDigit = SIMDUInt8.maximum(
+            let loaded = SIMD<UInt8>.loadFirst(from: remainingBytesSpan)
+            largestDigit = SIMD<UInt8>.maximum(
                 largestDigit,
-                SIMDUInt8.selectingOrZero(
-                    SIMDUInt8.firstLanes(count: remaining),
+                SIMD<UInt8>.selectingOrZero(
+                    SIMD<UInt8>.firstLanes(count: remaining),
                     Punycode.mapCodePointsToDigits(bytes: loaded)
                 )
             )
         }
-        return SIMDUInt8.allFalse(
-            SIMDUInt8.greaterThan(largestDigit, SIMDUInt8.repeating(35))
+        return SIMD<UInt8>.allFalse(
+            SIMD<UInt8>.greaterThan(largestDigit, SIMD<UInt8>.repeating(35))
         )
     }
 
     /// Vectorized `uncheckedMapUTF8ByteToDigit`.
     /// Maps every byte that is not a digit to a value above 35 instead of asserting.
     @inline(always)
-    static func mapCodePointsToDigits(bytes: SIMDUInt8.Vector) -> SIMDUInt8.Vector {
-        let letterDigits = SIMDUInt8.subtracting(bytes, SIMDUInt8.repeating(0x61))
-        let numberDigits = SIMDUInt8.adding(
-            SIMDUInt8.minimum(
-                SIMDUInt8.subtracting(bytes, SIMDUInt8.repeating(0x30)),
-                SIMDUInt8.repeating(36)
+    static func mapCodePointsToDigits(bytes: SIMD<UInt8>) -> SIMD<UInt8> {
+        let letterDigits = SIMD<UInt8>.subtracting(bytes, SIMD<UInt8>.repeating(0x61))
+        let numberDigits = SIMD<UInt8>.adding(
+            SIMD<UInt8>.minimum(
+                SIMD<UInt8>.subtracting(bytes, SIMD<UInt8>.repeating(0x30)),
+                SIMD<UInt8>.repeating(36)
             ),
-            SIMDUInt8.repeating(26)
+            SIMD<UInt8>.repeating(26)
         )
-        return SIMDUInt8.selecting(
-            SIMDUInt8.lessThan(letterDigits, SIMDUInt8.repeating(26)),
+        return SIMD<UInt8>.selecting(
+            SIMD<UInt8>.lessThan(letterDigits, SIMD<UInt8>.repeating(26)),
             letterDigits,
             numberDigits
         )
@@ -400,18 +400,18 @@ package enum Punycode {
         atLeast n: UInt32,
         in values: Span<UInt32>
     ) -> UInt32 {
-        let laneCount = SIMDUInt32.laneCount
-        let identity = SIMDUInt32.repeating(.max)
-        let threshold = SIMDUInt32.repeating(n)
+        let laneCount = SIMD<UInt32>.laneCount
+        let identity = SIMD<UInt32>.repeating(.max)
+        let threshold = SIMD<UInt32>.repeating(n)
         var accumulator = identity
 
         var remainingValuesSpan = values
         while remainingValuesSpan.count >= laneCount {
-            let loaded = SIMDUInt32.load(from: remainingValuesSpan)
-            let isBelow = SIMDUInt32.lessThan(loaded, threshold)
-            accumulator = SIMDUInt32.minimum(
+            let loaded = SIMD<UInt32>.load(from: remainingValuesSpan)
+            let isBelow = SIMD<UInt32>.lessThan(loaded, threshold)
+            accumulator = SIMD<UInt32>.minimum(
                 accumulator,
-                SIMDUInt32.selecting(isBelow, identity, loaded)
+                SIMD<UInt32>.selecting(isBelow, identity, loaded)
             )
             let remainingValuesRange = unsafe Range<Int>(
                 uncheckedBounds: (laneCount, remainingValuesSpan.count)
@@ -421,14 +421,14 @@ package enum Punycode {
             )
         }
         if !remainingValuesSpan.isEmpty {
-            let loaded = SIMDUInt32.loadFirst(from: remainingValuesSpan)
-            let isBelow = SIMDUInt32.lessThan(loaded, threshold)
-            accumulator = SIMDUInt32.minimum(
+            let loaded = SIMD<UInt32>.loadFirst(from: remainingValuesSpan)
+            let isBelow = SIMD<UInt32>.lessThan(loaded, threshold)
+            accumulator = SIMD<UInt32>.minimum(
                 accumulator,
-                SIMDUInt32.selecting(isBelow, identity, loaded)
+                SIMD<UInt32>.selecting(isBelow, identity, loaded)
             )
         }
-        return SIMDUInt32.smallest(accumulator)
+        return SIMD<UInt32>.smallest(accumulator)
     }
 
     /// [Punycode: A Bootstring encoding of Unicode for IDNA: Bias adaptation function](https://datatracker.ietf.org/doc/html/rfc3492#section-6.1)

@@ -11,7 +11,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-collections.git", from: "1.7.1"),
         .package(
             url: "https://github.com/swift-dns/swift-vectorization.git",
-            exact: "1.0.0-alpha.12"
+            exact: "1.0.0-alpha.14"
         ),
     ],
     targets: [
